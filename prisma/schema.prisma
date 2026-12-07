@@ -5,3 +5,215 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Схема БД платформи цифрової дистрибуції ігор (розвиток схеми з лаб. №6).
+// CHECK-обмеження Prisma не описує, вони лежать в окремій міграції 20261201000200_add_check_constraints.
+
+enum AppType {
+  game
+  dlc
+
+  @@map("app_type")
+}
+
+enum PaymentMethod {
+  credit_card    @map("credit card")
+  google_pay     @map("google pay")
+  apple_pay      @map("apple pay")
+  paypal
+  digital_wallet @map("digital wallet")
+
+  @@map("payment_method")
+}
+
+enum PaymentStatus {
+  pending
+  canceled
+  completed
+
+  @@map("payment_status")
+}
+
+model User {
+  user_id        Int       @id @default(autoincrement())
+  username       String    @db.VarChar(50)
+  email          String    @unique @db.VarChar(100)
+  password_hash  String    @db.VarChar(128)
+  wallet_balance Decimal   @default(0) @db.Decimal(10, 2)
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  deleted_at     DateTime? @db.Timestamptz(6)
+
+  orders_made     Order[]         @relation("OrderBuyer")
+  orders_received Order[]         @relation("OrderReceiver")
+  library         UserLibrary[]
+  wishlist        Wishlist[]
+  reviews         Review[]
+  review_comments ReviewComment[]
+
+  @@index([deleted_at], map: "idx_users_deleted_at")
+  @@map("users")
+}
+
+model Publisher {
+  publisher_id   Int     @id @default(autoincrement())
+  publisher_name String  @unique @db.VarChar(100)
+  website        String? @db.VarChar(2048)
+  support_email  String  @db.VarChar(100)
+
+  apps App[]
+
+  @@map("publishers")
+}
+
+model App {
+  app_id         Int      @id @default(autoincrement())
+  publisher_id   Int
+  parent_game_id Int?
+  title          String   @unique @db.VarChar(150)
+  app_type       AppType
+  description    String?  @db.VarChar(4000)
+  price          Decimal  @db.Decimal(10, 2)
+  release_date   DateTime @db.Date
+  is_available   Boolean  @default(true)
+  rating         Decimal  @default(0) @db.Decimal(3, 2)
+  // версія рядка для оптимістичного блокування
+  version        Int      @default(1)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  publisher      Publisher       @relation(fields: [publisher_id], references: [publisher_id], onDelete: Restrict)
+  parent_game    App?            @relation("AppDlc", fields: [parent_game_id], references: [app_id], onDelete: Restrict)
+  dlcs           App[]           @relation("AppDlc")
+  app_categories AppCategory[]
+  wishlist       Wishlist[]
+  library        UserLibrary[]
+  order_items    OrderItem[]
+  reviews        Review[]
+  achievements   Achievement[]
+
+  @@index([publisher_id], map: "idx_apps_publisher_id")
+  @@index([price], map: "idx_apps_price")
+  @@map("apps")
+}
+
+model Category {
+  category_id   Int    @id @default(autoincrement())
+  category_name String @unique @db.VarChar(50)
+
+  app_categories AppCategory[]
+
+  @@map("categories")
+}
+
+model AppCategory {
+  category_id Int
+  app_id      Int
+
+  category Category @relation(fields: [category_id], references: [category_id], onDelete: Cascade)
+  app      App      @relation(fields: [app_id], references: [app_id], onDelete: Cascade)
+
+  @@id([category_id, app_id])
+  @@index([app_id], map: "idx_app_categories_app_id")
+  @@map("app_categories")
+}
+
+model Wishlist {
+  user_id    Int
+  app_id     Int
+  added_date DateTime @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  app  App  @relation(fields: [app_id], references: [app_id], onDelete: Cascade)
+
+  @@id([user_id, app_id])
+  @@map("wishlist")
+}
+
+model Order {
+  order_id       Int           @id @default(autoincrement())
+  user_id        Int
+  receiver_id    Int
+  order_date     DateTime      @default(now()) @db.Timestamptz(6)
+  total_amount   Decimal       @db.Decimal(10, 2)
+  payment_method PaymentMethod
+  status         PaymentStatus @default(completed)
+
+  buyer       User        @relation("OrderBuyer", fields: [user_id], references: [user_id], onDelete: Restrict)
+  receiver    User        @relation("OrderReceiver", fields: [receiver_id], references: [user_id], onDelete: Restrict)
+  order_items OrderItem[]
+
+  @@index([user_id], map: "idx_orders_user_id")
+  @@index([status, order_date], map: "idx_orders_status_order_date")
+  @@map("orders")
+}
+
+model OrderItem {
+  order_id          Int
+  app_id            Int
+  price_at_purchase Decimal @db.Decimal(10, 2)
+
+  order Order @relation(fields: [order_id], references: [order_id], onDelete: Cascade)
+  app   App   @relation(fields: [app_id], references: [app_id], onDelete: Restrict)
+
+  @@id([order_id, app_id])
+  @@map("order_items")
+}
+
+model UserLibrary {
+  user_id        Int
+  app_id         Int
+  playtime_hours Int      @default(0)
+  added_date     DateTime @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  app  App  @relation(fields: [app_id], references: [app_id], onDelete: Cascade)
+
+  @@id([user_id, app_id])
+  @@index([app_id], map: "idx_user_library_app_id")
+  @@map("user_library")
+}
+
+model Review {
+  review_id          Int      @id @default(autoincrement())
+  user_id            Int
+  app_id             Int
+  is_recommended     Boolean
+  playtime_at_review Int
+  content            String?  @db.VarChar(5000)
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  user     User            @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  app      App             @relation(fields: [app_id], references: [app_id], onDelete: Cascade)
+  comments ReviewComment[]
+
+  @@unique([user_id, app_id], map: "unique_user_review")
+  @@index([app_id], map: "idx_reviews_app_id")
+  @@map("reviews")
+}
+
+model ReviewComment {
+  comment_id Int      @id @default(autoincrement())
+  review_id  Int
+  user_id    Int
+  content    String   @db.VarChar(1000)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  review Review @relation(fields: [review_id], references: [review_id], onDelete: Cascade)
+  user   User   @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+
+  @@map("review_comments")
+}
+
+model Achievement {
+  achievement_id Int     @id @default(autoincrement())
+  app_id         Int
+  name           String  @db.VarChar(100)
+  description    String? @db.VarChar(500)
+  points         Int     @default(10)
+
+  app App @relation(fields: [app_id], references: [app_id], onDelete: Cascade)
+
+  @@unique([app_id, name])
+  @@map("achievements")
+}

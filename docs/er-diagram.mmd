@@ -1,0 +1,121 @@
+erDiagram
+    USER {
+        int user_id PK
+        varchar(50) username
+        varchar(100) email UK
+        varchar(128) password_hash
+        decimal wallet_balance
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz deleted_at
+    }
+
+    PUBLISHER {
+        int publisher_id PK
+        varchar(100) publisher_name UK
+        varchar(2048) website
+        varchar(100) support_email
+    }
+
+    APP {
+        int app_id PK
+        int publisher_id FK
+        int parent_game_id FK
+        varchar(150) title UK
+        app_type app_type
+        varchar(4000) description
+        decimal price
+        date release_date
+        boolean is_available
+        int version
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATEGORY {
+        int category_id PK
+        varchar(50) category_name UK
+        varchar(4000) description
+    }
+
+    APP_CATEGORY {
+        int category_id PK, FK
+        int app_id PK, FK
+    }
+
+    WISHLIST {
+        int user_id PK, FK
+        int app_id PK, FK
+        timestamptz added_date
+    }
+
+    ORDER {
+        int order_id PK
+        int user_id FK
+        int receiver_id FK
+        timestamptz order_date
+        decimal total_amount
+        payment_method payment_method
+        payment_status status
+    }
+
+    ORDER_ITEM {
+        int order_id PK, FK
+        int app_id PK, FK
+        decimal price_at_purchase
+    }
+
+    USER_LIBRARY {
+        int user_id PK, FK
+        int app_id PK, FK
+        int playtime_hours
+        timestamptz added_date
+    }
+
+    REVIEW {
+        int review_id PK
+        int user_id FK
+        int app_id FK
+        boolean is_recommended
+        int playtime_at_review
+        varchar(5000) content
+        timestamptz created_at
+    }
+
+    REVIEW_COMMENT {
+        int comment_id PK
+        int review_id FK
+        int user_id FK
+        varchar(1000) content
+        timestamptz created_at
+    }
+
+    ACHIEVEMENT {
+        int achievement_id PK
+        int app_id FK
+        varchar(100) name
+        varchar(500) description
+        int points
+    }
+
+    PUBLISHER ||--o{ APP : "publishes"
+    APP ||--o{ APP : "has DLC"
+    APP ||--o{ APP_CATEGORY : "categorized in"
+    CATEGORY ||--o{ APP_CATEGORY : "contains"
+    APP ||--o{ ACHIEVEMENT : "defines"
+
+    USER ||--o{ WISHLIST : "adds to"
+    APP ||--o{ WISHLIST : "wishlisted in"
+
+    USER ||--o{ ORDER : "buys"
+    USER ||--o{ ORDER : "receives"
+    ORDER ||--|{ ORDER_ITEM : "includes"
+    APP ||--o{ ORDER_ITEM : "sold as"
+
+    USER ||--o{ USER_LIBRARY : "owns"
+    APP ||--o{ USER_LIBRARY : "owned by"
+
+    USER ||--o{ REVIEW : "writes"
+    APP ||--o{ REVIEW : "reviewed in"
+    REVIEW ||--o{ REVIEW_COMMENT : "has"
+    USER ||--o{ REVIEW_COMMENT : "comments on"

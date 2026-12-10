@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:17.5-alpine
@@ -33,7 +31,7 @@ services:
       - /app/node_modules
     networks:
       - db-network
-    command: sh -c "npx prisma migrate deploy && node src/seed.js"
+    command: sh -c "npx prisma migrate deploy && node src/index.js"
 
 volumes:
   postgres_data:

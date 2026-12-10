@@ -6,9 +6,6 @@ datasource db {
   provider = "postgresql"
 }
 
-// Схема БД платформи цифрової дистрибуції ігор (розвиток схеми з лаб. №6).
-// CHECK-обмеження Prisma не описує, вони лежать в окремій міграції 20261201000200_add_check_constraints.
-
 enum AppType {
   game
   dlc
@@ -76,8 +73,6 @@ model App {
   price          Decimal  @db.Decimal(10, 2)
   release_date   DateTime @db.Date
   is_available   Boolean  @default(true)
-  rating         Decimal  @default(0) @db.Decimal(3, 2)
-  // версія рядка для оптимістичного блокування
   version        Int      @default(1)
   created_at     DateTime @default(now()) @db.Timestamptz(6)
   updated_at     DateTime @default(now()) @updatedAt @db.Timestamptz(6)
@@ -100,6 +95,7 @@ model App {
 model Category {
   category_id   Int    @id @default(autoincrement())
   category_name String @unique @db.VarChar(50)
+  description String?  @db.VarChar(4000)
 
   app_categories AppCategory[]
 

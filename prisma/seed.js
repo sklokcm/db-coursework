@@ -1,5 +1,4 @@
-// Демо-дані (взяті з лабораторної №6). Якщо дані вже є, нічого не робить.
-const { prisma } = require('./db/prisma');
+const { prisma } = require('../src/db/prisma');
 
 async function main() {
   if ((await prisma.publisher.count()) > 0) {
@@ -38,7 +37,6 @@ async function main() {
       description: 'Tactical squad-based strategy with procedural turn-based combat.',
       price: '39.99',
       release_date: new Date('2015-10-06'),
-      rating: '4.95',
     },
   });
   const eclipse = await prisma.app.create({
@@ -71,13 +69,17 @@ async function main() {
       price: '19.99',
       release_date: new Date('2025-08-30'),
       is_available: false, // як в кінці лаби 6
-      rating: '4.25',
     },
   });
 
-  const [rpg, strategy, action, survival] = await Promise.all(
-    ['RPG', 'Strategy', 'Action', 'Survival'].map((category_name) =>
-      prisma.category.create({ data: { category_name } })
+ const [rpg, strategy, action, survival] = await Promise.all(
+    [
+      ['RPG', 'Role-playing games with deep character progression and narrative choices.'],
+      ['Strategy', 'Tactical and grand strategy games focused on planning and resource management.'],
+      ['Action', 'Fast-paced games emphasizing reflexes, combat, and movement.'],
+      ['Survival', 'Games focused on resource gathering, crafting, and staying alive in hostile worlds.'],
+    ].map(([category_name, description]) =>
+      prisma.category.create({ data: { category_name, description } })
     )
   );
 

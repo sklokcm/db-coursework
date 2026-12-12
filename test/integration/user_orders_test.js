@@ -60,6 +60,6 @@ describe('Сценарій 4.1: Історія замовлень користу
     const res = await getUserOrders(user.user_id, { status: 'completed', limit: 5, offset: 0 });
 
     assert.equal(res.total, 1);
-    assert.equal(res.items[0].order_items[0].app.title, game.title);
+    assert.equal(res.items[0].app_title, game.title);
   });
 });

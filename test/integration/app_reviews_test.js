@@ -57,7 +57,7 @@ describe('Сценарій 4.2: Відгуки до гри', () => {
     const res = await getAppReviews(game.app_id, { isRecommended: true, limit: 5, offset: 0 });
 
     assert.equal(res.total, 1);
-    assert.equal(res.items[0].user.username, 'reviews_tester');
+    assert.equal(res.items[0].username, 'reviews_tester');
     assert.equal(res.items[0].playtime_at_review, 15);
   });
 });

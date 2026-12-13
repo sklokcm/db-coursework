@@ -11,3 +11,4 @@
 * Додав Prisma: схема (`prisma/schema.prisma`), міграції (`prisma/migrations`) і файл seed (`src/seed.js`)
 * Простий select-запит: каталог ігор з фільтрами за категорією та ціною і пагінацією (`src/repositories/catalog_repository.js`) + тести
 * Простий select-запит: бібліотека користувача з даними ігор (`src/repositories/user_library_repository.js`) + тести
+* Реалізував створення відгуку на гру (`src/services/review_service.js`, валідатор) + тести

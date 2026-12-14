@@ -13,3 +13,4 @@
 * Простий select-запит: бібліотека користувача з даними ігор (`src/repositories/user_library_repository.js`) + тести
 * Реалізував створення відгуку на гру (`src/services/review_service.js`, валідатор) + тести
 * Реалізував м'яке видалення (деактивацію) користувача (`src/services/user_deactivate_service.js`) + тести
+* Реалізував повернення замовлення з песимістичним блокуванням `SELECT ... FOR UPDATE` (`src/services/order_refund_service.js`) + тести

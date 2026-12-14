@@ -14,3 +14,5 @@
 * Реалізував створення відгуку на гру (`src/services/review_service.js`, валідатор) + тести
 * Реалізував м'яке видалення (деактивацію) користувача (`src/services/user_deactivate_service.js`) + тести
 * Реалізував повернення замовлення з песимістичним блокуванням `SELECT ... FOR UPDATE` (`src/services/order_refund_service.js`) + тести
+* Написав аналітичний запит: дохід по категоріях за місяцями (`src/repositories/monthly_revenue_repository.js`) + тести
+* Додав опис свого аналітичного запиту і простих запитів у `docs/queries.md`

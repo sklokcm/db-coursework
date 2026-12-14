@@ -1,10 +1,13 @@
 const { prisma } = require('./db/prisma');
-const { OrderRepository } = require('./repositories/order_repository');
-const { OrderService } = require('./services/order_service');
+const { getTopGamesByCategory } = require('./repositories/top_games_repository');
 
 async function main() {
   const gamesCount = await prisma.app.count();
   console.log(`Game Store app started successfully. Games in DB: ${gamesCount}`);
+
+  const topGames = await getTopGamesByCategory({ topN: 1 });
+  console.log('Топ ігор за категоріями:');
+  console.table(topGames);
 }
 
 main()

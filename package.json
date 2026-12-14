@@ -1,8 +1,8 @@
 {
   "name": "coursework",
   "version": "1.0.0",
-  "description": "* PostgreSQl 17.5\r * Prisma 7.10.1\r * Node.js v22",
-  "main": "index.js",
+  "description": "Back-end module for a digital video game store",
+  "main": "src/index.js",
   "directories": {
     "doc": "docs",
     "test": "test"

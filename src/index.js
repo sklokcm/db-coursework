@@ -1,20 +1,28 @@
 const { prisma } = require('./db/prisma');
-const { getTopGamesByCategory } = require('./repositories/top_games_repository');
+const { createServer } = require('./api/server');
 
-async function main() {
-  const gamesCount = await prisma.app.count();
-  console.log(`Game Store app started successfully. Games in DB: ${gamesCount}`);
+const PORT = Number(process.env.PORT) || 3000;
 
-  const topGames = await getTopGamesByCategory({ topN: 1 });
-  console.log('Топ ігор за категоріями:');
-  console.table(topGames);
+const server = createServer();
+
+server.listen(PORT, '0.0.0.0', async () => {
+  console.log(`Game Store API запущено на порту ${PORT}`);
+  try {
+    const gamesCount = await prisma.app.count();
+    console.log(`Підключення до БД ок. Ігор у базі: ${gamesCount}`);
+  } catch (e) {
+    console.error('Не вдалося підключитись до БД:', e.message);
+  }
+});
+
+async function shutdown(signal) {
+  console.log(`${signal}: завершення роботи...`);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10000).unref();
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
